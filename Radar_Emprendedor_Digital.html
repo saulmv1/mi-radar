@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radar del Emprendedor Digital</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --navy:#1C2B4A; --coral:#E8533A; --gold:#F5A623;
+    --teal:#0D9488; --teal-l:#E1F5EE; --teal-d:#085041;
+    --purple:#7C3AED; --purp-l:#EEEDFE; --purp-d:#3C3489;
+    --cream:#F9F5F0; --white:#fff; --gray:#6B7280;
+    --lgray:#F3F4F6; --dgray:#374151; --border:#E5E7EB;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--cream);color:var(--dgray);min-height:100vh}
+
+  .top-bar{background:var(--navy);padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  .top-bar h1{font-size:1.2rem;font-weight:700;color:#fff;letter-spacing:-.01em}
+  .top-bar p{font-size:.85rem;color:#A8B2C4;margin-top:2px}
+  .name-field{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:.5rem 1rem;color:#fff;font-size:.9rem;min-width:220px}
+  .name-field::placeholder{color:rgba(255,255,255,.5)}
+
+  .progress-bar-wrap{background:var(--navy);padding:.5rem 1.5rem .75rem}
+  .progress-label{font-size:.78rem;color:#A8B2C4;margin-bottom:.35rem}
+  .progress-track{background:rgba(255,255,255,.15);border-radius:99px;height:6px;overflow:hidden}
+  .progress-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .4s}
+
+  .container{max-width:820px;margin:0 auto;padding:1.5rem}
+
+  .phase{display:none}.phase.active{display:block}
+
+  /* ── INTRO ── */
+  .intro-hero{background:var(--white);border-radius:16px;padding:2rem;margin-bottom:1.25rem;border:1px solid var(--border)}
+  .intro-hero h2{font-size:1.4rem;font-weight:700;color:var(--navy);margin-bottom:.5rem}
+  .intro-hero p{font-size:.95rem;line-height:1.7;color:var(--gray)}
+  .dim-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.25rem 0}
+  .dim-box{background:var(--lgray);border-radius:12px;padding:1rem 1.25rem}
+  .dim-box.digital{border-left:3px solid var(--purple);background:var(--purp-l)}
+  .dim-box.classic{border-left:3px solid var(--teal);background:var(--teal-l)}
+  .dim-box .label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);margin-bottom:.4rem}
+  .dim-box .dims{font-size:.9rem;font-weight:600;color:var(--navy);line-height:1.6}
+  .dim-box.digital .dims{color:var(--purp-d)}
+  .dim-box.classic .dims{color:var(--teal-d)}
+  .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.75rem 1.5rem;border:none;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .15s}
+  .btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:var(--teal-d)}
+  .btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--gray)}.btn-ghost:hover{background:var(--lgray)}
+  .btn:disabled{opacity:.4;cursor:default}
+
+  /* ── DIMS ── */
+  .dim-card{background:var(--white);border-radius:16px;border:1px solid var(--border);overflow:hidden;margin-bottom:1.25rem}
+  .dim-card-head{padding:1rem 1.25rem;display:flex;align-items:flex-start;gap:.9rem}
+  .dim-badge{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+  .dim-card-head h3{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:3px}
+  .type-tag{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .digital-tag{color:var(--purple)}
+  .classic-tag{color:var(--teal)}
+  .digital-pill{display:inline-block;background:var(--purp-l);color:var(--purp-d);font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:6px}
+  .classic-pill{display:inline-block;background:var(--teal-l);color:var(--teal-d);font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:6px}
+
+  .dim-body{padding:0 1.25rem 1rem}
+  .dim-desc{font-size:.9rem;color:var(--gray);line-height:1.65;margin-bottom:.9rem}
+  .dim-question{font-size:.9rem;color:var(--navy);font-style:italic;background:var(--lgray);border-left:3px solid var(--navy);padding:.7rem 1rem;border-radius:0 8px 8px 0;margin-bottom:1.1rem;line-height:1.6}
+
+  .level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-bottom:.75rem}
+  .level-btn{border:2px solid var(--border);border-radius:10px;padding:.6rem .3rem;cursor:pointer;text-align:center;transition:all .15s;background:var(--white)}
+  .level-btn:hover{border-color:var(--navy);background:var(--lgray)}
+  .level-btn .num{font-size:1.25rem;font-weight:800;color:var(--gray);display:block;margin-bottom:3px}
+  .level-btn .lbl{font-size:.65rem;color:var(--gray);line-height:1.3;display:block}
+  .level-btn.sel-classic{border-color:var(--teal);background:var(--teal-l)}
+  .level-btn.sel-classic .num{color:var(--teal)}
+  .level-btn.sel-digital{border-color:var(--purple);background:var(--purp-l)}
+  .level-btn.sel-digital .num{color:var(--purple)}
+
+  .desc-box{background:var(--lgray);border-radius:8px;padding:.75rem 1rem;font-size:.87rem;color:var(--dgray);min-height:2.5rem;line-height:1.55;transition:all .2s}
+  .desc-box.filled{background:var(--teal-l);color:var(--teal-d)}
+  .desc-box.filled-digital{background:var(--purp-l);color:var(--purp-d)}
+
+  .nav-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-top:1rem}
+  .step-dots{display:flex;gap:5px;align-items:center}
+  .sdot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:all .3s}
+  .sdot.done{background:var(--teal)}
+  .sdot.active{width:20px;border-radius:4px;background:var(--teal)}
+  .sdot.digital-active{background:var(--purple)}
+
+  /* ── REFLECT ── */
+  .reflect-card{background:var(--white);border-radius:12px;border:1px solid var(--border);margin-bottom:1rem;overflow:hidden}
+  .reflect-head{padding:.9rem 1.25rem;display:flex;align-items:center;gap:.6rem}
+  .reflect-head h3{font-size:.95rem;font-weight:700;color:var(--navy)}
+  .reflect-body{padding:0 1.25rem 1.25rem}
+  .reflect-body p{font-size:.87rem;color:var(--gray);line-height:1.65;margin-bottom:.75rem}
+  textarea{width:100%;min-height:88px;border:1.5px solid var(--border);border-radius:8px;padding:.75rem 1rem;font-size:.9rem;font-family:inherit;color:var(--dgray);resize:vertical;line-height:1.6}
+  textarea:focus{outline:none;border-color:var(--teal)}
+
+  /* ── RESULTS ── */
+  .results-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-bottom:1.25rem}
+  @media(max-width:600px){.results-grid{grid-template-columns:1fr 1fr}.dim-grid{grid-template-columns:1fr}.level-grid{grid-template-columns:repeat(5,1fr)}}
+  .res-card{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:1rem}
+  .res-card.digital{border-top:3px solid var(--purple)}
+  .res-card.classic{border-top:3px solid var(--teal)}
+  .res-card .rl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gray);margin-bottom:.4rem}
+  .res-card .rv{font-size:1.6rem;font-weight:700;color:var(--navy)}
+  .res-card .rs{font-size:.8rem;color:var(--gray);margin-top:3px}
+
+  .radar-wrap{background:var(--white);border-radius:16px;border:1px solid var(--border);padding:1.25rem;margin-bottom:1.25rem}
+  .radar-wrap canvas{max-height:380px}
+  .legend-row{display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:1rem}
+  .leg-item{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--gray)}
+  .leg-dot{width:10px;height:10px;border-radius:2px}
+
+  .highlights{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:1rem 1.25rem;margin-bottom:1.25rem}
+  .hl-item{display:flex;align-items:flex-start;gap:.75rem;padding:.75rem 0;border-bottom:1px solid var(--border)}
+  .hl-item:last-child{border-bottom:none;padding-bottom:0}
+  .hl-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.95rem}
+  .hl-text strong{display:block;font-size:.92rem;color:var(--navy);margin-bottom:2px}
+  .hl-text span{font-size:.83rem;color:var(--gray);line-height:1.5}
+
+  .phrase-box{background:var(--navy);border-radius:16px;padding:1.5rem;margin-bottom:1.25rem;color:#fff}
+  .phrase-box h3{font-size:1rem;font-weight:700;margin-bottom:.9rem;color:#A8B2C4}
+  .phrase-text{font-size:1rem;line-height:1.8;font-style:italic}
+  .phrase-text .answer{color:var(--gold);font-style:normal;font-weight:600}
+
+  .print-note{font-size:.8rem;color:var(--gray);text-align:center;margin-top:.75rem}
+  @media print{.top-bar,.progress-bar-wrap,.nav-row,.print-note{display:none!important}.container{padding:0}}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <h1>📊 Mi Radar del Emprendedor Digital</h1>
+    <p>Herramienta de autodiagnóstico · Mindset del Emprendedor Digital</p>
+  </div>
+  <input class="name-field" type="text" id="student-name" placeholder="Tu nombre completo..." autocomplete="off">
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-label" id="prog-label">Paso 1 de 4 — Calificación de dimensiones</div>
+  <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="container">
+
+<!-- INTRO -->
+<div class="phase active" id="phase-intro">
+  <div class="intro-hero">
+    <h2>¿Qué tan emprendedor/a digital eres hoy?</h2>
+    <p>Esta herramienta te ayuda a identificar tu perfil de mindset emprendedor con foco especial en las capacidades del entorno digital. Evaluarás 8 dimensiones: 4 clásicas del emprendedor y 4 específicas del emprendedor digital. Duración estimada: <strong>15 minutos</strong>.</p>
+    <div class="dim-grid">
+      <div class="dim-box classic">
+        <div class="label">Dimensiones clásicas</div>
+        <div class="dims">🧠 Pensamiento · ❤️ Resiliencia<br>⚡ Acción · 🤝 Colaboración</div>
+      </div>
+      <div class="dim-box digital">
+        <div class="label">Dimensiones digitales</div>
+        <div class="dims">💻 Datos · 🚀 Agilidad<br>⚙️ Tecnología · 🌐 Impacto</div>
+      </div>
+    </div>
+    <p style="font-size:.88rem;color:var(--gray);background:var(--lgray);padding:.85rem 1rem;border-radius:8px;line-height:1.6">
+      <strong>Cómo usarla:</strong> Lee cada descripción y pregunta de reflexión con atención. Elige el nivel que mejor refleje tu comportamiento <em>real</em>, no cómo quisieras ser. Luego completa la reflexión escrita y observa tu radar.
+    </p>
+  </div>
+  <button class="btn btn-primary" onclick="startFlow()">Comenzar autodiagnóstico →</button>
+</div>
+
+<!-- DIMS -->
+<div class="phase" id="phase-dims">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <div class="step-dots" id="step-dots"></div>
+    <span style="font-size:.82rem;color:var(--gray)" id="step-label"></span>
+  </div>
+  <div id="dim-container"></div>
+  <div class="nav-row">
+    <button class="btn btn-ghost" id="btn-prev" onclick="prevDim()">← Anterior</button>
+    <button class="btn btn-primary" id="btn-next" onclick="nextDim()" disabled>Siguiente →</button>
+  </div>
+</div>
+
+<!-- REFLECT -->
+<div class="phase" id="phase-reflect">
+  <div class="reflect-card">
+    <div class="reflect-head" style="background:var(--teal-l)">
+      <span style="font-size:1.2rem">🌟</span>
+      <h3>Tu superpoder emprendedor digital</h3>
+    </div>
+    <div class="reflect-body">
+      <p>¿Cuál es la dimensión donde te sientes más fuerte hoy? Da un ejemplo concreto de una situación donde esa fortaleza se manifestó en la vida real.</p>
+      <textarea id="r1" placeholder="Escribe aquí — menciona una situación concreta que muestre tu fortaleza..."></textarea>
+    </div>
+  </div>
+  <div class="reflect-card">
+    <div class="reflect-head" style="background:var(--purp-l)">
+      <span style="font-size:1.2rem">🎯</span>
+      <h3>Tu mayor área de crecimiento digital</h3>
+    </div>
+    <div class="reflect-body">
+      <p>En las 4 dimensiones digitales (datos, agilidad, tecnología, impacto), ¿cuál sientes más lejana a tu forma actual de actuar? ¿Qué situación concreta muestra esa brecha entre donde estás y donde quieres estar?</p>
+      <textarea id="r2" placeholder="¿Qué situación viviste que revela esta área de oportunidad?"></textarea>
+    </div>
+  </div>
+  <div class="reflect-card">
+    <div class="reflect-head" style="background:#FFFBF0">
+      <span style="font-size:1.2rem">💡</span>
+      <h3>La dimensión que más te sorprendió</h3>
+    </div>
+    <div class="reflect-body">
+      <p>¿Hay alguna dimensión cuya calificación te sorprendió — ya sea porque fue más alta o más baja de lo que esperabas? ¿Por qué crees que pasó eso? ¿Qué dice de ti?</p>
+      <textarea id="r3" placeholder="La honestidad aquí es el punto de partida del crecimiento..."></textarea>
+    </div>
+  </div>
+  <div class="reflect-card">
+    <div class="reflect-head" style="background:#FEF0EC">
+      <span style="font-size:1.2rem">🚀</span>
+      <h3>Tu compromiso de acción esta semana</h3>
+    </div>
+    <div class="reflect-body">
+      <p>Si tuvieras que trabajar en UNA sola dimensión este semestre, ¿cuál sería? ¿Qué acción concreta y específica harías ESTA SEMANA para empezar? No un plan — una acción realizable en los próximos 7 días.</p>
+      <textarea id="r4" placeholder="Una sola acción, específica, realizable esta semana..."></textarea>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goPhase('phase-dims');renderDim(7)">← Revisar calificaciones</button>
+    <button class="btn btn-primary" onclick="showResults()">Ver mi radar →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="phase" id="phase-results">
+  <div class="results-grid" id="res-cards"></div>
+  <div class="radar-wrap">
+    <div class="legend-row">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--teal)"></div>Dimensiones clásicas</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--purple)"></div>Dimensiones digitales</div>
+    </div>
+    <canvas id="radar" role="img" aria-label="Radar del emprendedor digital con 8 dimensiones"></canvas>
+  </div>
+  <div class="highlights" id="hl-section"></div>
+  <div class="phrase-box" id="phrase-box"></div>
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+    <button class="btn btn-ghost" onclick="goPhase('phase-dims');renderDim(0)">← Volver a calificar</button>
+  </div>
+  <p class="print-note">Usa "Imprimir → Guardar como PDF" para conservar una copia de tu radar.</p>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const DIMS=[
+  {id:'cog',label:'Pensamiento orientado a soluciones',type:'Cognitiva',cat:'classic',icon:'🧠',
+   desc:'Cuando enfrentas un problema, ¿tu primer impulso es buscar culpables y razones, o identificar qué puedes hacer? El emprendedor digital reencuadra problemas como oportunidades de intervención.',
+   q:'Piensa en la última vez que algo no salió como esperabas. ¿Qué tan rápido pasaste de la frustración a buscar una solución?',
+   lv:['Suelo quedarme en el problema un tiempo largo antes de buscar soluciones',
+       'Busco soluciones pero me cuesta soltarme de lo que salió mal',
+       'A veces logro reencuadrar rápido, depende de la situación',
+       'Casi siempre paso a soluciones rápidamente y analizo qué mejorar',
+       "Mi reflejo natural es '¿qué puedo hacer?' — lo hago de forma automática"]},
+  {id:'emo',label:'Resiliencia y tolerancia al fracaso',type:'Emocional',cat:'classic',icon:'❤️',
+   desc:'El emprendedor digital falla rápido y aprende rápido. La tecnología permite experimentar a bajo costo, pero implica equivocarse muchas veces. ¿Qué tan cómodo/a estás con eso?',
+   q:'¿Cuándo fue la última vez que intentaste algo nuevo sabiendo que podías fallar? ¿Cómo lo viviste emocionalmente?',
+   lv:['El fracaso me paraliza bastante tiempo; prefiero no arriesgarme',
+       'Me afecta mucho aunque logro recuperarme eventualmente',
+       'Tolero el fracaso cuando el riesgo es bajo; en lo importante me frena',
+       'Acepto el fracaso como parte del proceso, aunque todavía duele',
+       'Busco fallar rápido y barato — veo el error como información valiosa']},
+  {id:'cond',label:'Sesgo hacia la acción',type:'Conductual',cat:'classic',icon:'⚡',
+   desc:'¿Tiendes a pensar mucho antes de actuar, o lanzas y ajustas sobre la marcha? El emprendedor digital prefiere un prototipo imperfecto hoy sobre un plan perfecto mañana.',
+   q:'Cuando tienes una idea de negocio o mejora, ¿qué suele pasar? ¿La planeas durante semanas o pruebas algo en días?',
+   lv:['Necesito planear todo muy bien antes de dar cualquier paso',
+       'Planeo bastante; a veces nunca llego a la acción',
+       'Equilibro planeación y acción, aunque tardo en decidirme',
+       'Suelo lanzar rápido versiones básicas y ajusto después',
+       'Mi primer impulso es hacer algo HOY — probar, medir, ajustar']},
+  {id:'soc',label:'Mentalidad colaborativa y en red',type:'Social',cat:'classic',icon:'🤝',
+   desc:'El emprendimiento digital se construye en red. Comunidades, aliados, mentores, usuarios tempranos. ¿Qué tan naturalmente buscas y construyes esas conexiones?',
+   q:'¿Cuándo fue la última vez que pediste ayuda o consejo de alguien para avanzar en un proyecto o idea?',
+   lv:['Prefiero trabajar solo/a; pedir ayuda se siente incómodo',
+       'Busco ayuda solo cuando estoy muy atorado/a',
+       'Tengo algunas alianzas pero podría activarlas más',
+       'Construyo red activamente y comparto lo que sé con otros',
+       'Mi círculo es mi mayor activo — colaboro, comparto y co-creo constantemente']},
+  {id:'dat',label:'Mentalidad de datos',type:'Digital · Datos',cat:'digital',icon:'💻',
+   desc:'El emprendedor digital no adivina — mide. Toma decisiones basadas en evidencia: métricas, experimentos, comportamiento de usuarios. ¿Qué tan natural te resulta esto?',
+   q:'¿Cuándo tomaste la última decisión importante de negocio? ¿La basaste en datos concretos o en intuición y experiencia?',
+   lv:['Tomo mis decisiones principalmente por intuición y experiencia personal',
+       'Busco algunos datos pero la intuición sigue siendo mi guía principal',
+       'A veces uso datos, otras no — depende de qué tan fácil es obtenerlos',
+       'Busco datos antes de decidir aunque no siempre los tengo todos',
+       'Diseño experimentos para generar los datos que necesito antes de decidir']},
+  {id:'agi',label:'Agilidad e iteración digital',type:'Digital · Agilidad',cat:'digital',icon:'🚀',
+   desc:'Lanzar, medir, aprender, ajustar. El ciclo del emprendedor digital es corto y deliberado. Un ecommerce puede probar 3 ofertas en un día. ¿Cuánto tardas tú en iterar?',
+   q:'Si tuvieras una idea de negocio hoy, ¿cuánto tiempo tardarías en tener algo real (aunque sea mínimo) frente a usuarios reales?',
+   lv:['Meses — necesito tenerlo bien desarrollado antes de mostrar algo',
+       'Semanas — preparo bastante antes de lanzar cualquier cosa',
+       'Una semana — si tengo todo claro y los recursos disponibles',
+       'Días — puedo armar algo funcional muy rápido con herramientas digitales',
+       'Horas — sé qué herramientas usar y cómo probar rápido']},
+  {id:'tec',label:'Aprovechamiento de tecnología',type:'Digital · Tecnología',cat:'digital',icon:'⚙️',
+   desc:'No se trata de saber programar, sino de saber qué herramientas existen y cómo usarlas para multiplicar tu impacto: IA, automatización, plataformas digitales, analítica.',
+   q:'¿Usas herramientas digitales (IA, automatización, analytics, plataformas) para hacer crecer o mejorar tus proyectos actuales?',
+   lv:['Uso tecnología básica (email, docs) pero no como herramienta de negocio',
+       'Estoy aprendiendo algunas herramientas digitales pero no las integro aún',
+       'Uso algunas herramientas digitales de forma regular en proyectos',
+       'Tengo un stack de herramientas que uso y evalúo constantemente',
+       'Aprovecho IA, automatización y datos sistemáticamente — es mi forma de trabajar']},
+  {id:'imp',label:'Visión de impacto digital escalable',type:'Digital · Impacto',cat:'digital',icon:'🌐',
+   desc:'El emprendedor digital no piensa en cuántos clientes puede atender hoy — piensa en cómo diseñar algo que funcione para 10 veces más sin 10 veces más recursos.',
+   q:'Cuando imaginas un negocio o proyecto exitoso, ¿lo ves funcionando en tu ciudad, en tu país o en cualquier lugar del mundo?',
+   lv:['Mi visión es local — conozco bien mi mercado y eso me da ventaja',
+       'Podría crecer regionalmente pero no he pensado en escala digital',
+       'Tengo potencial de escalar pero no he diseñado el modelo para eso',
+       'Diseño mis proyectos pensando en cómo escalarlos con tecnología',
+       'Desde el día 1 pienso en cómo el modelo puede crecer globalmente sin mí']}
+];
+
+let cur=0, scores={}, radarChart=null;
+
+function updateProgress(pct,label){
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=label;
+}
+
+function startFlow(){goPhase('phase-dims');renderDim(0)}
+
+function goPhase(id){
+  document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='phase-reflect')updateProgress(75,'Paso 3 de 4 — Reflexión escrita');
+  if(id==='phase-results')updateProgress(100,'Paso 4 de 4 — Tu radar está listo');
+}
+
+function renderDim(i){
+  cur=i;
+  const d=DIMS[i];
+  const isD=d.cat==='digital';
+  const pct=10+(i/8)*55;
+  updateProgress(pct,`Paso 2 de 4 — Dimensión ${i+1} de 8: ${d.label}`);
+
+  let dots='';
+  for(let j=0;j<8;j++){
+    let cls='sdot';
+    if(scores[DIMS[j].id])cls+=' done';
+    if(j===i)cls+=isD?' digital-active':' active';
+    dots+=`<div class="${cls}"></div>`;
+  }
+  document.getElementById('step-dots').innerHTML=dots;
+  document.getElementById('step-label').textContent=`${i+1} / 8`;
+
+  const sel=scores[d.id]||0;
+  const lvlLabels=['Lo estoy\ndesarrollando','En\nproceso','En desarrollo\nactivo','Fortaleza en\ncrecimiento','Mi fortaleza\nclara'];
+
+  let lvHtml='';
+  for(let s=1;s<=5;s++){
+    const isSel=sel===s;
+    const selCls=isSel?(isD?'sel-digital':'sel-classic'):'';
+    lvHtml+=`<button class="level-btn ${selCls}" onclick="setScore('${d.id}',${s},${isD})" aria-label="Nivel ${s}">
+      <span class="num">${s}</span>
+      <span class="lbl">${lvlLabels[s-1]}</span>
+    </button>`;
+  }
+
+  const descFilled=sel?(isD?'desc-box filled-digital':'desc-box filled'):'desc-box';
+  const descText=sel?d.lv[sel-1]:'Selecciona un nivel para ver el descriptor correspondiente...';
+
+  const pill=isD?'<span class="digital-pill">Digital</span>':'<span class="classic-pill">Clásica</span>';
+
+  document.getElementById('dim-container').innerHTML=`
+    <div class="dim-card">
+      <div class="dim-card-head" style="background:${isD?'var(--purp-l)':'var(--teal-l)'}">
+        <div class="dim-badge" style="background:${isD?'#DDD6FE':'#CCFBF1'}">${d.icon}</div>
+        <div>
+          <h3>${d.label}${pill}</h3>
+          <div class="type-tag ${isD?'digital-tag':'classic-tag'}">${d.type}</div>
+        </div>
+      </div>
+      <div class="dim-body">
+        <p class="dim-desc">${d.desc}</p>
+        <div class="dim-question">💬 ${d.q}</div>
+        <div class="level-grid">${lvHtml}</div>
+        <div class="${descFilled}" id="desc-out">${descText}</div>
+      </div>
+    </div>`;
+
+  document.getElementById('btn-prev').style.visibility=i===0?'hidden':'visible';
+  const btnNext=document.getElementById('btn-next');
+  btnNext.disabled=!scores[d.id];
+  btnNext.textContent=i===7?'Ir a reflexión →':'Siguiente →';
+}
+
+function setScore(id,val,isD){
+  scores[id]=val;
+  document.querySelectorAll('.level-btn').forEach((b,i)=>{
+    b.className='level-btn'+(i+1===val?(isD?' sel-digital':' sel-classic'):'');
+  });
+  const box=document.getElementById('desc-out');
+  const d=DIMS.find(x=>x.id===id);
+  box.textContent=d.lv[val-1];
+  box.className=isD?'desc-box filled-digital':'desc-box filled';
+  document.getElementById('btn-next').disabled=false;
+}
+
+function nextDim(){
+  if(cur<7){renderDim(cur+1)}
+  else{goPhase('phase-reflect')}
+}
+function prevDim(){if(cur>0)renderDim(cur-1)}
+
+function showResults(){
+  goPhase('phase-results');
+  buildCards();
+  drawRadar();
+  buildHighlights();
+  buildPhrase();
+}
+
+function buildCards(){
+  const all=DIMS.map(d=>scores[d.id]||0);
+  const cl=DIMS.filter(d=>d.cat==='classic').map(d=>scores[d.id]||0);
+  const di=DIMS.filter(d=>d.cat==='digital').map(d=>scores[d.id]||0);
+  const avg=v=>v.reduce((a,b)=>a+b,0)/v.length;
+  const ga=avg(all).toFixed(1),cla=avg(cl).toFixed(1),dia=avg(di).toFixed(1);
+  const name=document.getElementById('student-name').value||'';
+
+  const profileLabel=(v)=>v>=4?'Perfil robusto':v>=3?'En desarrollo':'Perfil emergente';
+  const digitalLabel=(v)=>v>=4?'Nativo digital':v>=3?'Digital en transición':'Por desarrollar';
+
+  document.getElementById('res-cards').innerHTML=`
+    ${name?`<div class="res-card" style="grid-column:1/-1;background:var(--navy);border:none"><div class="rl" style="color:#A8B2C4">Estudiante</div><div class="rv" style="color:#fff;font-size:1.1rem">${name}</div></div>`:''}
+    <div class="res-card"><div class="rl">Promedio general</div><div class="rv">${ga}<span style="font-size:1rem;font-weight:400;color:var(--gray)">/5</span></div><div class="rs">${profileLabel(parseFloat(ga))}</div></div>
+    <div class="res-card classic"><div class="rl">Perfil clásico</div><div class="rv" style="color:var(--teal)">${cla}<span style="font-size:1rem;font-weight:400;color:var(--gray)">/5</span></div><div class="rs">Dimensiones 1–4</div></div>
+    <div class="res-card digital"><div class="rl">Perfil digital</div><div class="rv" style="color:var(--purple)">${dia}<span style="font-size:1rem;font-weight:400;color:var(--gray)">/5</span></div><div class="rs">${digitalLabel(parseFloat(dia))}</div></div>
+  `;
+}
+
+function drawRadar(){
+  const data=DIMS.map(d=>scores[d.id]||0);
+  const colors=DIMS.map(d=>d.cat==='digital'?'rgba(124,58,237,0.25)':'rgba(13,148,136,0.25)');
+  const borders=DIMS.map(d=>d.cat==='digital'?'#7C3AED':'#0D9488');
+  if(radarChart)radarChart.destroy();
+  const ctx=document.getElementById('radar').getContext('2d');
+  radarChart=new Chart(ctx,{
+    type:'radar',
+    data:{
+      labels:DIMS.map(d=>d.label),
+      datasets:[{
+        label:'Tu perfil',
+        data,
+        backgroundColor:'rgba(13,148,136,0.15)',
+        borderColor:'#0D9488',
+        borderWidth:2.5,
+        pointBackgroundColor:DIMS.map(d=>d.cat==='digital'?'#7C3AED':'#0D9488'),
+        pointBorderColor:'#fff',
+        pointRadius:6,
+        pointHoverRadius:8
+      },{
+        label:'Máximo (5)',
+        data:Array(8).fill(5),
+        backgroundColor:'rgba(0,0,0,0.03)',
+        borderColor:'rgba(0,0,0,0.12)',
+        borderWidth:1,
+        borderDash:[4,4],
+        pointRadius:0
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:true,
+      scales:{r:{min:0,max:5,ticks:{stepSize:1,display:true,font:{size:10},color:'#9CA3AF'},
+        grid:{color:'rgba(0,0,0,0.08)'},angleLines:{color:'rgba(0,0,0,0.08)'},
+        pointLabels:{font:{size:11.5},color:'#374151'}}},
+      plugins:{legend:{display:false}}
+    }
+  });
+}
+
+function buildHighlights(){
+  const sorted=[...DIMS].sort((a,b)=>(scores[b.id]||0)-(scores[a.id]||0));
+  const top=sorted.slice(0,2);
+  const bottom=sorted.slice(-2).reverse();
+  let html='<h3 style="font-size:.95rem;font-weight:700;color:var(--navy);margin-bottom:.5rem">Tus fortalezas principales</h3>';
+  top.forEach(d=>{
+    html+=`<div class="hl-item">
+      <div class="hl-icon" style="background:${d.cat==='digital'?'var(--purp-l)':'var(--teal-l)'}">${d.icon}</div>
+      <div class="hl-text"><strong>${d.label}</strong><span>Nivel ${scores[d.id]||0}/5 — ${d.lv[(scores[d.id]||1)-1]}</span></div>
+    </div>`;
+  });
+  html+='<h3 style="font-size:.95rem;font-weight:700;color:var(--navy);margin:.75rem 0 .5rem">Mayores oportunidades de crecimiento</h3>';
+  bottom.forEach(d=>{
+    html+=`<div class="hl-item">
+      <div class="hl-icon" style="background:#FEF0EC">⬆️</div>
+      <div class="hl-text"><strong>${d.label}</strong><span>Nivel ${scores[d.id]||0}/5 — ${d.lv[(scores[d.id]||1)-1]}</span></div>
+    </div>`;
+  });
+  document.getElementById('hl-section').innerHTML=html;
+}
+
+function buildPhrase(){
+  const min=DIMS.reduce((a,b)=>(scores[a.id]||0)<=(scores[b.id]||0)?a:b);
+  const max=DIMS.reduce((a,b)=>(scores[a.id]||0)>=(scores[b.id]||0)?a:b);
+  const r1=(document.getElementById('r1').value||'').trim().substring(0,90)||'actúo desde mis fortalezas';
+  const r4=(document.getElementById('r4').value||'').trim().substring(0,90)||'[tu compromiso pendiente]';
+  document.getElementById('phrase-box').innerHTML=`
+    <h3>Tu frase de compromiso del módulo</h3>
+    <div class="phrase-text">
+      Soy emprendedor/a digital cuando <span class="answer">${r1}</span>.<br><br>
+      Mi mayor palanca digital por desarrollar es <span class="answer">${min.icon} ${min.label} (nivel ${scores[min.id]||0}/5)</span>,<br>
+      y este semestre voy a trabajar en ello <span class="answer">${r4}</span>.<br><br>
+      Mi fortaleza que puedo poner al servicio de otros hoy es <span class="answer">${max.icon} ${max.label} (nivel ${scores[max.id]||0}/5)</span>.
+    </div>`;
+}
+</script>
+</body>
+</html>
